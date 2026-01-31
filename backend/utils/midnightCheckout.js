@@ -2,8 +2,18 @@ const AttendanceSession = require('../models/AttendanceSession');
 const Reflection = require('../models/Reflection');
 const AuditLog = require('../models/AuditLog');
 
+const formatLocalTimestamp = (dateObj) => {
+  const year = dateObj.getFullYear();
+  const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const day = String(dateObj.getDate()).padStart(2, '0');
+  const hours = String(dateObj.getHours()).padStart(2, '0');
+  const minutes = String(dateObj.getMinutes()).padStart(2, '0');
+  const seconds = String(dateObj.getSeconds()).padStart(2, '0');
+  return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+};
+
 /**
- * Check out all active sessions at 2 AM and set checkout to 1 hour after check-in
+ * Check out all active sessions at 2 AM and set checkout to 1 hour after check-in (local time)
  */
 async function processMidnightCheckout() {
   try {
@@ -24,10 +34,11 @@ async function processMidnightCheckout() {
       const checkInTime = new Date(session.check_in_time);
       const checkoutTime = new Date(checkInTime);
       checkoutTime.setHours(checkoutTime.getHours() + 1);
+      const checkoutLocal = formatLocalTimestamp(checkoutTime);
       
       // Update session with forced checkout time
       await AttendanceSession.update(session.id, {
-        checkOutTime: checkoutTime.toISOString(),
+        checkOutTime: checkoutLocal,
       });
       
       // Create a reflection indicating forced checkout
@@ -44,7 +55,7 @@ async function processMidnightCheckout() {
         targetUserId: session.user_id,
         details: {
           sessionId: session.id,
-          checkoutTime: checkoutTime.toISOString(),
+          checkoutTime: checkoutLocal,
           reason: '2 AM auto-checkout (1 hour credit)',
         },
       });
