@@ -367,3 +367,28 @@
     margin-bottom: 5px;
   }
 }
+
+@media print {
+  body {
+    background: white;
+  }
+
+  .admin-page-wrapper .admin-nav,
+  .header-row,
+  .report-controls,
+  .button-group,
+  .btn,
+  .loading {
+    display: none !important;
+  }
+
+  .report-container {
+    border: none;
+    padding: 0;
+  }
+
+  .report-table th,
+  .report-table td {
+    padding: 6px;
+  }
+}

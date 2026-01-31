@@ -444,6 +444,13 @@ export default function ReportingPage() {
             >
               Download CSV
             </button>
+            <button
+              className="btn btn-secondary"
+              onClick={() => window.print()}
+              disabled={!reportData || loading}
+            >
+              Print Report
+            </button>
           </div>
 
           <div className="button-group">
