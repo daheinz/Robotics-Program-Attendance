@@ -51,6 +51,16 @@ export default function ReportingPage() {
     return acc;
   }, {});
 
+  const sortStudentGroups = (groups) => groups.sort((a, b) => {
+    const lastA = a.lastName || '';
+    const lastB = b.lastName || '';
+    const lastCompare = lastA.localeCompare(lastB);
+    if (lastCompare !== 0) return lastCompare;
+    const firstA = a.firstName || '';
+    const firstB = b.firstName || '';
+    return firstA.localeCompare(firstB);
+  });
+
   useEffect(() => {
     const loadUsers = async () => {
       try {
@@ -675,7 +685,7 @@ export default function ReportingPage() {
             <p className="no-data">No attendance records found for this period</p>
           ) : (
             ['attendance-students', 'attendance-mentors'].includes(reportType) ? (
-              Object.values(groupByStudent(reportData.sessions)).map((student) => (
+              sortStudentGroups(Object.values(groupByStudent(reportData.sessions))).map((student) => (
                 <div key={student.id} className="report-subsection">
                   <h3>{student.firstName} {student.lastName} ({student.alias})</h3>
                   <table className="report-table">
@@ -739,7 +749,7 @@ export default function ReportingPage() {
             <p className="no-data">No absences found for this period</p>
           ) : (
             reportType === 'absences-students' ? (
-              Object.values(groupByStudent(reportData.absences, 'student_alias')).map((student) => (
+              sortStudentGroups(Object.values(groupByStudent(reportData.absences, 'student_alias'))).map((student) => (
                 <div key={student.id} className="report-subsection">
                   <h3>{student.firstName} {student.lastName} ({student.alias})</h3>
                   <table className="report-table">
