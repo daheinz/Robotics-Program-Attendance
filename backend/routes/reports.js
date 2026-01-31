@@ -31,4 +31,7 @@ router.get('/student-totals', reportController.getStudentTotalsReport);
 // GET /api/reports/valid-sessions - Valid sessions report
 router.get('/valid-sessions', reportController.getValidSessionsReport);
 
+// GET /api/reports/required-attendance - Required attendance detail report
+router.get('/required-attendance', reportController.getRequiredAttendanceReport);
+
 module.exports = router;

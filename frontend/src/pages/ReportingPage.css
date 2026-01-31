@@ -186,6 +186,15 @@
   border-radius: 4px;
 }
 
+.report-subsection {
+  margin-top: 20px;
+}
+
+.report-subsection h3 {
+  margin: 0 0 10px 0;
+  color: #333;
+}
+
 .report-header {
   margin-bottom: 20px;
   padding-bottom: 15px;
@@ -225,6 +234,10 @@
 
 .report-table tbody tr:hover {
   background-color: #f5f5f5;
+}
+
+.report-total-row {
+  background-color: #f0f2f5;
 }
 
 .text-success {

@@ -36,6 +36,34 @@ const buildRequiredDates = async (startDate, endDate, seasonType = 'build') => {
   return dates;
 };
 
+const minutesBetween = (start, end) => Math.max((end - start) / (1000 * 60), 0);
+
+const getOverlapMinutes = (start, end, windowStart, windowEnd) => {
+  const overlapStart = start > windowStart ? start : windowStart;
+  const overlapEnd = end < windowEnd ? end : windowEnd;
+  return overlapEnd > overlapStart ? minutesBetween(overlapStart, overlapEnd) : 0;
+};
+
+const buildDayWindow = (dateStr) => {
+  const dayStart = new Date(`${dateStr}T00:00:00`);
+  const dayEnd = new Date(`${dateStr}T00:00:00`);
+  dayEnd.setDate(dayEnd.getDate() + 1);
+  return { dayStart, dayEnd };
+};
+
+const buildBlockWindow = (dateStr, startTime, endTime) => {
+  const [startH, startM, startS] = startTime.split(':').map(Number);
+  const [endH, endM, endS] = endTime.split(':').map(Number);
+  const blockStart = new Date(`${dateStr}T00:00:00`);
+  blockStart.setHours(startH, startM, startS || 0, 0);
+  const blockEnd = new Date(`${dateStr}T00:00:00`);
+  blockEnd.setHours(endH, endM, endS || 0, 0);
+  if (blockEnd <= blockStart) {
+    blockEnd.setDate(blockEnd.getDate() + 1);
+  }
+  return { blockStart, blockEnd };
+};
+
 // Helper function to check if student met core hours requirement
 const checkCoreHoursCompliance = async (studentId, dateStr, dayOfWeek, seasonType = 'build') => {
   try {
@@ -516,6 +544,161 @@ exports.getValidSessionsReport = async (req, res, next) => {
       seasonType,
       requiredCount,
       students,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Required attendance detail report
+exports.getRequiredAttendanceReport = async (req, res, next) => {
+  try {
+    const { startDate, endDate, seasonType = 'build' } = req.query;
+
+    if (!startDate || !endDate) {
+      return res.status(400).json({ error: 'startDate and endDate are required' });
+    }
+
+    const requiredDates = await buildRequiredDates(startDate, endDate, seasonType);
+    const coreHours = await CoreHours.findBySeasonType(seasonType);
+    const requiredBlocksByDay = coreHours
+      .filter((ch) => ch.type === 'required')
+      .reduce((acc, ch) => {
+        const day = Number(ch.day_of_week);
+        if (!acc[day]) acc[day] = [];
+        acc[day].push(ch);
+        return acc;
+      }, {});
+
+    const students = await User.findAll({ role: 'student' });
+    const studentIds = students.map((s) => s.id);
+
+    if (requiredDates.length === 0 || students.length === 0) {
+      return res.json({
+        startDate,
+        endDate,
+        seasonType,
+        requiredDates,
+        students: students.map((student) => ({
+          id: student.id,
+          alias: student.alias,
+          first_name: student.first_name,
+          last_name: student.last_name,
+          rows: [],
+          totals: {
+            total_minutes: 0,
+            required_minutes: 0,
+            required_minutes_minus_30: 0,
+            met_count: 0,
+            required_count: 0,
+          },
+        })),
+      });
+    }
+
+    const sessionsQuery = `
+      SELECT user_id, check_in_time, check_out_time
+      FROM attendance_sessions
+      WHERE user_id = ANY($3)
+        AND check_in_time < ($2::date + interval '1 day')::timestamp
+        AND (check_out_time IS NULL OR check_out_time >= ($1::date)::timestamp)
+    `;
+    const sessionsResult = await db.query(sessionsQuery, [startDate, endDate, studentIds]);
+    const sessionsByStudent = sessionsResult.rows.reduce((acc, row) => {
+      if (!acc[row.user_id]) acc[row.user_id] = [];
+      acc[row.user_id].push(row);
+      return acc;
+    }, {});
+
+    const absences = await Absence.findForReport(startDate, endDate, seasonType);
+    const absenceMap = absences.reduce((acc, abs) => {
+      acc[`${abs.student_id}:${abs.absence_date}`] = abs;
+      return acc;
+    }, {});
+
+    const now = new Date();
+
+    const studentRows = students.map((student) => {
+      const sessions = sessionsByStudent[student.id] || [];
+      const rows = [];
+      let totalMinutesSum = 0;
+      let requiredMinutesSum = 0;
+      let requiredMinusSum = 0;
+      let metCount = 0;
+
+      requiredDates.forEach((dateStr) => {
+        const dayOfWeek = new Date(`${dateStr}T00:00:00`).getDay();
+        const blocks = requiredBlocksByDay[dayOfWeek] || [];
+
+        if (blocks.length === 0) {
+          return;
+        }
+
+        const { dayStart, dayEnd } = buildDayWindow(dateStr);
+        let totalMinutes = 0;
+
+        sessions.forEach((session) => {
+          const sessionStart = new Date(session.check_in_time);
+          const sessionEnd = session.check_out_time ? new Date(session.check_out_time) : now;
+          totalMinutes += getOverlapMinutes(sessionStart, sessionEnd, dayStart, dayEnd);
+        });
+
+        let requiredMinutes = 0;
+        let requiredMinutesPresent = 0;
+
+        blocks.forEach((block) => {
+          const { blockStart, blockEnd } = buildBlockWindow(dateStr, block.start_time, block.end_time);
+          requiredMinutes += minutesBetween(blockStart, blockEnd);
+
+          sessions.forEach((session) => {
+            const sessionStart = new Date(session.check_in_time);
+            const sessionEnd = session.check_out_time ? new Date(session.check_out_time) : now;
+            requiredMinutesPresent += getOverlapMinutes(sessionStart, sessionEnd, blockStart, blockEnd);
+          });
+        });
+
+        const requiredMinus30 = Math.max(requiredMinutes - 30, 0);
+        const absence = absenceMap[`${student.id}:${dateStr}`];
+        const absenceStatus = absence ? (absence.status === 'approved' ? 'Excused' : 'Unexcused') : 'None';
+        const metRequirement = absenceStatus === 'Excused' || requiredMinutesPresent >= requiredMinus30;
+
+        if (metRequirement) metCount += 1;
+        totalMinutesSum += totalMinutes;
+        requiredMinutesSum += requiredMinutesPresent;
+        requiredMinusSum += requiredMinus30;
+
+        rows.push({
+          date: dateStr,
+          total_minutes: Math.round(totalMinutes),
+          required_minutes: Math.round(requiredMinutesPresent),
+          required_minutes_minus_30: Math.round(requiredMinus30),
+          met: metRequirement ? 'Yes' : 'No',
+          absence_status: absenceStatus,
+        });
+      });
+
+      return {
+        id: student.id,
+        alias: student.alias,
+        first_name: student.first_name,
+        last_name: student.last_name,
+        rows,
+        totals: {
+          total_minutes: Math.round(totalMinutesSum),
+          required_minutes: Math.round(requiredMinutesSum),
+          required_minutes_minus_30: Math.round(requiredMinusSum),
+          met_count: metCount,
+          required_count: rows.length,
+        },
+      };
+    });
+
+    res.json({
+      startDate,
+      endDate,
+      seasonType,
+      requiredDates,
+      students: studentRows,
     });
   } catch (error) {
     next(error);

@@ -176,6 +176,14 @@ export default function ReportingPage() {
         setReportData(response.data);
         setReportType('valid-sessions');
       }
+
+      if (reportSelection === 'required-attendance') {
+        const response = await api.get('/reports/required-attendance', {
+          params: { startDate, endDate, seasonType },
+        });
+        setReportData(response.data);
+        setReportType('required-attendance');
+      }
     } catch (error) {
       console.error('Error generating report:', error);
       alert('Failed to generate report: ' + error.response?.data?.error);
@@ -300,6 +308,17 @@ export default function ReportingPage() {
       });
       downloadFile(csv, `valid_sessions_${startDate}_to_${endDate}.csv`, 'text/csv');
     }
+
+    if (reportType === 'required-attendance') {
+      let csv = 'Student Name,Required Date,Total Minutes,Required Minutes,Required Minutes - 30,Met Requirement,Absence Status\n';
+      reportData.students.forEach(student => {
+        student.rows.forEach(row => {
+          csv += `"${student.first_name} ${student.last_name}",${row.date},${row.total_minutes},${row.required_minutes},${row.required_minutes_minus_30},${row.met},${row.absence_status}\n`;
+        });
+        csv += `"${student.first_name} ${student.last_name} Totals",,${student.totals.total_minutes},${student.totals.required_minutes},${student.totals.required_minutes_minus_30},${student.totals.met_count},\n`;
+      });
+      downloadFile(csv, `required_attendance_${startDate}_to_${endDate}.csv`, 'text/csv');
+    }
   };
 
   return (
@@ -323,6 +342,7 @@ export default function ReportingPage() {
               <option value="summary">All Student Attendance Summary</option>
               <option value="student-totals">All Student Totals (durations + absences)</option>
               <option value="valid-sessions">Valid Required Days (no absences)</option>
+              <option value="required-attendance">Required Attendance Detail</option>
               <option value="attendance-students">All Student Attendance (sessions)</option>
               <option value="absences-students">All Student Absences</option>
               <option value="attendance-student">Single Student Attendance</option>
@@ -544,6 +564,61 @@ export default function ReportingPage() {
                 ))}
               </tbody>
             </table>
+          )}
+        </div>
+      )}
+
+      {reportData && reportType === 'required-attendance' && !loading && (
+        <div className="report-container">
+          <div className="report-header">
+            <h2>Required Attendance Detail</h2>
+            <p>Period: {reportData.startDate} to {reportData.endDate} ({reportData.seasonType})</p>
+          </div>
+
+          {reportData.students.length === 0 ? (
+            <p className="no-data">No students found for this period</p>
+          ) : (
+            reportData.students.map((student) => (
+              <div key={student.id} className="report-subsection">
+                <h3>{student.first_name} {student.last_name} ({student.alias})</h3>
+                {student.rows.length === 0 ? (
+                  <p className="no-data">No required days in range</p>
+                ) : (
+                  <table className="report-table">
+                    <thead>
+                      <tr>
+                        <th>Required Date</th>
+                        <th>Total Minutes</th>
+                        <th>Required Minutes</th>
+                        <th>Required - 30</th>
+                        <th>Met?</th>
+                        <th>Absence</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {student.rows.map((row, idx) => (
+                        <tr key={idx}>
+                          <td>{row.date}</td>
+                          <td>{row.total_minutes}</td>
+                          <td>{row.required_minutes}</td>
+                          <td>{row.required_minutes_minus_30}</td>
+                          <td className={row.met === 'Yes' ? 'text-success' : 'text-danger'}>{row.met}</td>
+                          <td className={row.absence_status === 'Unexcused' ? 'text-danger' : row.absence_status === 'Excused' ? 'text-success' : ''}>{row.absence_status}</td>
+                        </tr>
+                      ))}
+                      <tr className="report-total-row">
+                        <td className="font-bold">Totals</td>
+                        <td className="font-bold">{student.totals.total_minutes}</td>
+                        <td className="font-bold">{student.totals.required_minutes}</td>
+                        <td className="font-bold">{student.totals.required_minutes_minus_30}</td>
+                        <td className="font-bold">{student.totals.met_count}</td>
+                        <td></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            ))
           )}
         </div>
       )}
