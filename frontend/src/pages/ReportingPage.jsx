@@ -36,6 +36,21 @@ export default function ReportingPage() {
     return `${year}/${month}/${day} ${hours}:${minutes}`;
   };
 
+  const groupByStudent = (items, nameKey = 'alias') => items.reduce((acc, item) => {
+    const groupKey = item.user_id || item.student_id || item.id;
+    if (!acc[groupKey]) {
+      acc[groupKey] = {
+        id: groupKey,
+        firstName: item.first_name,
+        lastName: item.last_name,
+        alias: item[nameKey] || item.alias,
+        rows: [],
+      };
+    }
+    acc[groupKey].rows.push(item);
+    return acc;
+  }, {});
+
   useEffect(() => {
     const loadUsers = async () => {
       try {
@@ -659,30 +674,56 @@ export default function ReportingPage() {
           {reportData.sessions.length === 0 ? (
             <p className="no-data">No attendance records found for this period</p>
           ) : (
-            <table className="report-table">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Alias</th>
-                  <th>Role</th>
-                  <th>Check In</th>
-                  <th>Check Out</th>
-                  <th>Duration (min)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {reportData.sessions.map((session) => (
-                  <tr key={session.id}>
-                    <td>{session.first_name} {session.last_name}</td>
-                    <td>{session.alias}</td>
-                    <td>{session.role}</td>
-                    <td>{formatDateTime(session.check_in_time)}</td>
-                    <td>{session.check_out_time ? formatDateTime(session.check_out_time) : 'Active'}</td>
-                    <td>{session.duration_minutes ? Math.round(Number(session.duration_minutes)) : '-'}</td>
+            ['attendance-students', 'attendance-mentors'].includes(reportType) ? (
+              Object.values(groupByStudent(reportData.sessions)).map((student) => (
+                <div key={student.id} className="report-subsection">
+                  <h3>{student.firstName} {student.lastName} ({student.alias})</h3>
+                  <table className="report-table">
+                    <thead>
+                      <tr>
+                        <th>Check In</th>
+                        <th>Check Out</th>
+                        <th>Duration (min)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {student.rows.map((session) => (
+                        <tr key={session.id}>
+                          <td>{formatDateTime(session.check_in_time)}</td>
+                          <td>{session.check_out_time ? formatDateTime(session.check_out_time) : 'Active'}</td>
+                          <td>{session.duration_minutes ? Math.round(Number(session.duration_minutes)) : '-'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ))
+            ) : (
+              <table className="report-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Alias</th>
+                    <th>Role</th>
+                    <th>Check In</th>
+                    <th>Check Out</th>
+                    <th>Duration (min)</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {reportData.sessions.map((session) => (
+                    <tr key={session.id}>
+                      <td>{session.first_name} {session.last_name}</td>
+                      <td>{session.alias}</td>
+                      <td>{session.role}</td>
+                      <td>{formatDateTime(session.check_in_time)}</td>
+                      <td>{session.check_out_time ? formatDateTime(session.check_out_time) : 'Active'}</td>
+                      <td>{session.duration_minutes ? Math.round(Number(session.duration_minutes)) : '-'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )
           )}
         </div>
       )}
@@ -697,30 +738,58 @@ export default function ReportingPage() {
           {reportData.absences.length === 0 ? (
             <p className="no-data">No absences found for this period</p>
           ) : (
-            <table className="report-table">
-              <thead>
-                <tr>
-                  <th>Student</th>
-                  <th>Alias</th>
-                  <th>Date</th>
-                  <th>Status</th>
-                  <th>Notes</th>
-                </tr>
-              </thead>
-              <tbody>
-                {reportData.absences.map((absence) => (
-                  <tr key={absence.id}>
-                    <td>{absence.first_name} {absence.last_name}</td>
-                    <td>{absence.student_alias}</td>
-                    <td>{formatDateOnly(absence.absence_date)}</td>
-                    <td className={absence.status === 'approved' ? 'text-success' : 'text-danger'}>
-                      {absence.status}
-                    </td>
-                    <td>{absence.notes || '-'}</td>
+            reportType === 'absences-students' ? (
+              Object.values(groupByStudent(reportData.absences, 'student_alias')).map((student) => (
+                <div key={student.id} className="report-subsection">
+                  <h3>{student.firstName} {student.lastName} ({student.alias})</h3>
+                  <table className="report-table">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Notes</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {student.rows.map((absence) => (
+                        <tr key={absence.id}>
+                          <td>{formatDateOnly(absence.absence_date)}</td>
+                          <td className={absence.status === 'approved' ? 'text-success' : 'text-danger'}>
+                            {absence.status}
+                          </td>
+                          <td>{absence.notes || '-'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ))
+            ) : (
+              <table className="report-table">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Alias</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Notes</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {reportData.absences.map((absence) => (
+                    <tr key={absence.id}>
+                      <td>{absence.first_name} {absence.last_name}</td>
+                      <td>{absence.student_alias}</td>
+                      <td>{formatDateOnly(absence.absence_date)}</td>
+                      <td className={absence.status === 'approved' ? 'text-success' : 'text-danger'}>
+                        {absence.status}
+                      </td>
+                      <td>{absence.notes || '-'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )
           )}
         </div>
       )}
