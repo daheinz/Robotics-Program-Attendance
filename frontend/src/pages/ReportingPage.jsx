@@ -17,6 +17,25 @@ export default function ReportingPage() {
   const [selectedStudentId, setSelectedStudentId] = useState('');
   const [selectedMentorId, setSelectedMentorId] = useState('');
 
+  const formatDateOnly = (dateStr) => {
+    if (!dateStr) return '';
+    const [year, month, day] = dateStr.split('-');
+    if (!year || !month || !day) return dateStr;
+    return `${year}/${month}/${day}`;
+  };
+
+  const formatDateTime = (value) => {
+    if (!value) return '';
+    const d = new Date(value);
+    if (Number.isNaN(d.valueOf())) return value;
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    const hours = String(d.getHours()).padStart(2, '0');
+    const minutes = String(d.getMinutes()).padStart(2, '0');
+    return `${year}/${month}/${day} ${hours}:${minutes}`;
+  };
+
   useEffect(() => {
     const loadUsers = async () => {
       try {
@@ -279,7 +298,7 @@ export default function ReportingPage() {
     if (reportType.startsWith('attendance')) {
       let csv = 'Name,Alias,Role,Check In,Check Out,Duration Minutes\n';
       reportData.sessions.forEach(session => {
-        csv += `"${session.first_name} ${session.last_name}","${session.alias}",${session.role},"${session.check_in_time}","${session.check_out_time || ''}",${session.duration_minutes || ''}\n`;
+        csv += `"${session.first_name} ${session.last_name}","${session.alias}",${session.role},"${formatDateTime(session.check_in_time)}","${session.check_out_time ? formatDateTime(session.check_out_time) : ''}",${session.duration_minutes || ''}\n`;
       });
       downloadFile(csv, `attendance_sessions_${startDate}_to_${endDate}.csv`, 'text/csv');
       return;
@@ -288,7 +307,7 @@ export default function ReportingPage() {
     if (reportType.startsWith('absences')) {
       let csv = 'Student,Alias,Date,Status,Notes\n';
       reportData.absences.forEach(absence => {
-        csv += `"${absence.first_name} ${absence.last_name}","${absence.student_alias}",${absence.absence_date},${absence.status},"${absence.notes || ''}"\n`;
+        csv += `"${absence.first_name} ${absence.last_name}","${absence.student_alias}",${formatDateOnly(absence.absence_date)},${absence.status},"${absence.notes || ''}"\n`;
       });
       downloadFile(csv, `absences_${startDate}_to_${endDate}.csv`, 'text/csv');
     }
@@ -313,7 +332,7 @@ export default function ReportingPage() {
       let csv = 'Student Name,Required Date,Total Minutes,Required Minutes,Required Minutes - 30,Met Requirement,Absence Status\n';
       reportData.students.forEach(student => {
         student.rows.forEach(row => {
-          csv += `"${student.first_name} ${student.last_name}",${row.date},${row.total_minutes},${row.required_minutes},${row.required_minutes_minus_30},${row.met},${row.absence_status}\n`;
+          csv += `"${student.first_name} ${student.last_name}",${formatDateOnly(row.date)},${row.total_minutes},${row.required_minutes},${row.required_minutes_minus_30},${row.met},${row.absence_status}\n`;
         });
         csv += `"${student.first_name} ${student.last_name} Totals",,${student.totals.total_minutes},${student.totals.required_minutes},${student.totals.required_minutes_minus_30},${student.totals.met_count},\n`;
       });
@@ -598,7 +617,7 @@ export default function ReportingPage() {
                     <tbody>
                       {student.rows.map((row, idx) => (
                         <tr key={idx}>
-                          <td>{row.date}</td>
+                          <td>{formatDateOnly(row.date)}</td>
                           <td>{row.total_minutes}</td>
                           <td>{row.required_minutes}</td>
                           <td>{row.required_minutes_minus_30}</td>
@@ -650,8 +669,8 @@ export default function ReportingPage() {
                     <td>{session.first_name} {session.last_name}</td>
                     <td>{session.alias}</td>
                     <td>{session.role}</td>
-                    <td>{new Date(session.check_in_time).toLocaleString()}</td>
-                    <td>{session.check_out_time ? new Date(session.check_out_time).toLocaleString() : 'Active'}</td>
+                    <td>{formatDateTime(session.check_in_time)}</td>
+                    <td>{session.check_out_time ? formatDateTime(session.check_out_time) : 'Active'}</td>
                     <td>{session.duration_minutes ? Math.round(Number(session.duration_minutes)) : '-'}</td>
                   </tr>
                 ))}
@@ -686,7 +705,7 @@ export default function ReportingPage() {
                   <tr key={absence.id}>
                     <td>{absence.first_name} {absence.last_name}</td>
                     <td>{absence.student_alias}</td>
-                    <td>{absence.absence_date}</td>
+                    <td>{formatDateOnly(absence.absence_date)}</td>
                     <td className={absence.status === 'approved' ? 'text-success' : 'text-danger'}>
                       {absence.status}
                     </td>
@@ -716,7 +735,7 @@ export default function ReportingPage() {
                   <div className="absences-items">
                     {student.absences.map((absence, aidx) => (
                       <div key={aidx} className={`absence-item status-${absence.status}`}>
-                        <div className="absence-date">{absence.date}</div>
+                        <div className="absence-date">{formatDateOnly(absence.date)}</div>
                         <div className="absence-status">
                           {absence.status === 'approved' ? 'APPROVED' : 'PENDING'}
                         </div>

@@ -11,6 +11,18 @@ const formatDateLocal = (dateObj) => {
   return `${year}-${month}-${day}`;
 };
 
+const normalizeDateKey = (value) => {
+  if (!value) return '';
+  if (value instanceof Date) {
+    return formatDateLocal(value);
+  }
+  if (typeof value === 'string') {
+    return value.includes('T') ? value.split('T')[0] : value;
+  }
+  const asDate = new Date(value);
+  return Number.isNaN(asDate.valueOf()) ? String(value) : formatDateLocal(asDate);
+};
+
 const buildRequiredDates = async (startDate, endDate, seasonType = 'build') => {
   const coreHours = await CoreHours.findBySeasonType(seasonType);
   const requiredDays = new Set(
@@ -612,7 +624,8 @@ exports.getRequiredAttendanceReport = async (req, res, next) => {
 
     const absences = await Absence.findForReport(startDate, endDate, seasonType);
     const absenceMap = absences.reduce((acc, abs) => {
-      acc[`${abs.student_id}:${abs.absence_date}`] = abs;
+      const absenceDateKey = normalizeDateKey(abs.absence_date);
+      acc[`${abs.student_id}:${absenceDateKey}`] = abs;
       return acc;
     }, {});
 
