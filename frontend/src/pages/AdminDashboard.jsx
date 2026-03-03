@@ -1697,7 +1697,7 @@ function SettingsTab() {
           <div className="slideshow-upload-card">
             <div className="slideshow-upload-header">
               <h4>Slideshow Media</h4>
-              <span>PNG/JPG/MP4, max 100MB</span>
+              <span>PNG/JPG/MP4, max 150MB</span>
             </div>
 
             {uploadError && <div className="alert alert-error">{uploadError}</div>}
