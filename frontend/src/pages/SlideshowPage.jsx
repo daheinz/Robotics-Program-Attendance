@@ -527,6 +527,7 @@ function SlideshowPage() {
   const modeDurationRef = useRef(DEFAULTS.intervalSeconds * 1000);
   const lastModeRef = useRef('image');
   const lastJokeRef = useRef('');
+  const videoRef = useRef(null);
 
   const normalizedSettings = useMemo(() => {
     const intervalSeconds = Math.max(1, Number(settings.intervalSeconds) || DEFAULTS.intervalSeconds);
@@ -702,6 +703,25 @@ function SlideshowPage() {
     setJokeStyle(nextStyle);
   }, [loading, mode, currentIndex, images.length]);
 
+  useEffect(() => {
+    if (loading || mode !== 'image' || images.length === 0) return;
+    const current = images[currentIndex];
+    const currentName = current?.name || current?.url || '';
+    const currentType = current?.type || (currentName.toLowerCase().endsWith('.mp4') ? 'video' : 'image');
+    if (currentType !== 'video') return;
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = false;
+    video.currentTime = 0;
+    const playAttempt = video.play();
+    if (playAttempt && typeof playAttempt.catch === 'function') {
+      playAttempt.catch(() => {
+        video.muted = true;
+        video.play().catch(() => {});
+      });
+    }
+  }, [loading, mode, images.length, currentIndex]);
+
   if (loading) {
     return (
       <div className="slideshow-page">
@@ -721,7 +741,7 @@ function SlideshowPage() {
   if (images.length === 0) {
     return (
       <div className="slideshow-page">
-        <div className="slideshow-message">No slideshow images uploaded yet.</div>
+        <div className="slideshow-message">No slideshow media uploaded yet.</div>
       </div>
     );
   }
@@ -736,14 +756,28 @@ function SlideshowPage() {
   }
 
   const currentImage = images[currentIndex];
+  const currentName = currentImage?.name || currentImage?.url || '';
+  const currentType = currentImage?.type || (currentName.toLowerCase().endsWith('.mp4') ? 'video' : 'image');
 
   return (
     <div className="slideshow-page">
-      <img
-        className="slideshow-image"
-        src={currentImage.url}
-        alt={currentImage.name}
-      />
+      {currentType === 'video' ? (
+        <video
+          ref={videoRef}
+          className="slideshow-video"
+          src={currentImage.url}
+          autoPlay
+          playsInline
+          muted={false}
+          controls={false}
+        />
+      ) : (
+        <img
+          className="slideshow-image"
+          src={currentImage.url}
+          alt={currentImage.name}
+        />
+      )}
       {currentJoke && (
         <div className="slideshow-joke" style={jokeStyle} aria-live="polite">
           {currentJoke}

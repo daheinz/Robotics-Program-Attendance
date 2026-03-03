@@ -20,17 +20,17 @@ const storage = multer.diskStorage({
 
 const fileFilter = (req, file, cb) => {
   const ext = path.extname(file.originalname).toLowerCase();
-  if (['.png', '.jpg', '.jpeg'].includes(ext)) {
+  if (['.png', '.jpg', '.jpeg', '.mp4'].includes(ext)) {
     cb(null, true);
   } else {
-    cb(new Error('Only PNG and JPG images are allowed'));
+    cb(new Error('Only PNG, JPG, and MP4 files are allowed'));
   }
 };
 
 const upload = multer({
   storage,
   fileFilter,
-  limits: { fileSize: 20 * 1024 * 1024 },
+  limits: { fileSize: 100 * 1024 * 1024 },
 });
 
 // Public list of images

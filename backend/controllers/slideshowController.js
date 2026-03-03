@@ -7,21 +7,30 @@ const ensureSlidesDir = () => {
   fs.mkdirSync(SLIDES_DIR, { recursive: true });
 };
 
-const isAllowedImage = (filename) => {
+const isAllowedMedia = (filename) => {
   const ext = path.extname(filename).toLowerCase();
-  return ['.png', '.jpg', '.jpeg'].includes(ext);
+  return ['.png', '.jpg', '.jpeg', '.mp4'].includes(ext);
+};
+
+const getMediaType = (filename) => {
+  const ext = path.extname(filename).toLowerCase();
+  if (ext === '.mp4') {
+    return 'video';
+  }
+  return 'image';
 };
 
 exports.getImages = async (req, res) => {
   try {
     ensureSlidesDir();
     const files = fs.readdirSync(SLIDES_DIR)
-      .filter((file) => isAllowedImage(file))
+      .filter((file) => isAllowedMedia(file))
       .sort((a, b) => a.localeCompare(b));
 
     const images = files.map((file) => ({
       name: file,
       url: `/slideshow-assets/${encodeURIComponent(file)}`,
+      type: getMediaType(file),
     }));
 
     res.json({ images });

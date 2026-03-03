@@ -1525,10 +1525,10 @@ function SettingsTab() {
     setUploadSuccess('');
     try {
       await slideshowApi.upload(file);
-      setUploadSuccess('Image uploaded successfully');
+      setUploadSuccess('Media uploaded successfully');
       await fetchSlides();
     } catch (err) {
-      setUploadError(err.response?.data?.error || 'Failed to upload image');
+      setUploadError(err.response?.data?.error || 'Failed to upload media');
     } finally {
       setUploading(false);
       e.target.value = '';
@@ -1536,16 +1536,16 @@ function SettingsTab() {
   };
 
   const handleDeleteSlide = async (name) => {
-    if (!window.confirm('Delete this slideshow image?')) return;
+    if (!window.confirm('Delete this slideshow item?')) return;
     setDeletingSlide(name);
     setUploadError('');
     setUploadSuccess('');
     try {
       await slideshowApi.delete(name);
-      setUploadSuccess('Image deleted successfully');
+      setUploadSuccess('Media deleted successfully');
       await fetchSlides();
     } catch (err) {
-      setUploadError(err.response?.data?.error || 'Failed to delete image');
+      setUploadError(err.response?.data?.error || 'Failed to delete media');
     } finally {
       setDeletingSlide('');
     }
@@ -1696,8 +1696,8 @@ function SettingsTab() {
 
           <div className="slideshow-upload-card">
             <div className="slideshow-upload-header">
-              <h4>Slideshow Images</h4>
-              <span>PNG/JPG only, max 5MB</span>
+              <h4>Slideshow Media</h4>
+              <span>PNG/JPG/MP4, max 100MB</span>
             </div>
 
             {uploadError && <div className="alert alert-error">{uploadError}</div>}
@@ -1706,22 +1706,28 @@ function SettingsTab() {
             <div className="form-group">
               <input
                 type="file"
-                accept="image/png,image/jpeg"
+                accept="image/png,image/jpeg,video/mp4"
                 onChange={handleUploadSlide}
                 disabled={uploading}
               />
             </div>
 
             {slides.length === 0 ? (
-              <p className="slideshow-empty">No slideshow images uploaded yet.</p>
+              <p className="slideshow-empty">No slideshow media uploaded yet.</p>
             ) : (
               <div className="slideshow-grid">
                 {slides.map((slide) => (
                   <div key={slide.name} className="slideshow-item">
-                    <div
-                      className="slideshow-thumb"
-                      style={{ backgroundImage: `url(${slide.url})` }}
-                    />
+                    {slide.type === 'video' || slide.name?.toLowerCase().endsWith('.mp4') ? (
+                      <div className="slideshow-thumb slideshow-thumb-video">
+                        <video src={slide.url} muted playsInline preload="metadata" />
+                      </div>
+                    ) : (
+                      <div
+                        className="slideshow-thumb"
+                        style={{ backgroundImage: `url(${slide.url})` }}
+                      />
+                    )}
                     <div className="slideshow-item-meta">
                       <span title={slide.name}>{slide.name}</span>
                       <button
