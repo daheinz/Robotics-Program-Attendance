@@ -5,6 +5,7 @@ const DEFAULTS = {
   reflectionPrompt: 'Please reflect on what you learned or accomplished today.',
   presenceStartHour: 8,
   presenceEndHour: 24,
+  showLeaderboardOnPresenceBoard: true,
   colorStudentCheckedIn: '#48bb78',
   colorMentorCheckedIn: '#4299e1',
   colorNotCheckedIn: '#a0aec0',
@@ -23,6 +24,7 @@ class SystemSettings {
       reflection_prompt: row.reflection_prompt ?? DEFAULTS.reflectionPrompt,
       presence_start_hour: row.presence_start_hour ?? DEFAULTS.presenceStartHour,
       presence_end_hour: row.presence_end_hour ?? DEFAULTS.presenceEndHour,
+      show_leaderboard_on_presence_board: row.show_leaderboard_on_presence_board ?? DEFAULTS.showLeaderboardOnPresenceBoard,
       color_student_checked_in: row.color_student_checked_in ?? DEFAULTS.colorStudentCheckedIn,
       color_mentor_checked_in: row.color_mentor_checked_in ?? DEFAULTS.colorMentorCheckedIn,
       color_not_checked_in: row.color_not_checked_in ?? DEFAULTS.colorNotCheckedIn,
@@ -51,6 +53,7 @@ class SystemSettings {
     reflectionPrompt,
     presenceStartHour = DEFAULTS.presenceStartHour,
     presenceEndHour = DEFAULTS.presenceEndHour,
+    showLeaderboardOnPresenceBoard = DEFAULTS.showLeaderboardOnPresenceBoard,
     colors = {},
     slideshow = {}
   ) {
@@ -59,11 +62,12 @@ class SystemSettings {
     const query = `
       INSERT INTO system_settings (
         id, reflection_prompt, presence_start_hour, presence_end_hour,
+        show_leaderboard_on_presence_board,
         color_student_checked_in, color_mentor_checked_in, color_not_checked_in,
         color_past_session, color_active_session, color_current_time,
         slideshow_interval_seconds, slideshow_presence_every_n, slideshow_presence_duration_seconds
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
       RETURNING *
     `;
     
@@ -72,6 +76,7 @@ class SystemSettings {
       reflectionPrompt,
       presenceStartHour,
       presenceEndHour,
+      showLeaderboardOnPresenceBoard,
       colors.colorStudentCheckedIn ?? DEFAULTS.colorStudentCheckedIn,
       colors.colorMentorCheckedIn ?? DEFAULTS.colorMentorCheckedIn,
       colors.colorNotCheckedIn ?? DEFAULTS.colorNotCheckedIn,
@@ -96,6 +101,7 @@ class SystemSettings {
     colorPastSession,
     colorActiveSession,
     colorCurrentTime,
+    showLeaderboardOnPresenceBoard,
     slideshowIntervalSeconds,
     slideshowPresenceEveryN,
     slideshowPresenceDurationSeconds,
@@ -111,6 +117,7 @@ class SystemSettings {
     const nextColorPastSession = colorPastSession ?? current.color_past_session;
     const nextColorActiveSession = colorActiveSession ?? current.color_active_session;
     const nextColorCurrentTime = colorCurrentTime ?? current.color_current_time;
+    const nextShowLeaderboardOnPresenceBoard = showLeaderboardOnPresenceBoard ?? current.show_leaderboard_on_presence_board;
     const nextSlideshowIntervalSeconds = slideshowIntervalSeconds ?? current.slideshow_interval_seconds;
     const nextSlideshowPresenceEveryN = slideshowPresenceEveryN ?? current.slideshow_presence_every_n;
     const nextSlideshowPresenceDurationSeconds = slideshowPresenceDurationSeconds ?? current.slideshow_presence_duration_seconds;
@@ -126,11 +133,12 @@ class SystemSettings {
           color_past_session = $7,
           color_active_session = $8,
           color_current_time = $9,
-          slideshow_interval_seconds = $10,
-          slideshow_presence_every_n = $11,
-          slideshow_presence_duration_seconds = $12,
+            show_leaderboard_on_presence_board = $10,
+            slideshow_interval_seconds = $11,
+            slideshow_presence_every_n = $12,
+            slideshow_presence_duration_seconds = $13,
           updated_at = CURRENT_TIMESTAMP
-      WHERE id = $13
+          WHERE id = $14
       RETURNING *
     `;
     
@@ -144,6 +152,7 @@ class SystemSettings {
       nextColorPastSession,
       nextColorActiveSession,
       nextColorCurrentTime,
+      nextShowLeaderboardOnPresenceBoard,
       nextSlideshowIntervalSeconds,
       nextSlideshowPresenceEveryN,
       nextSlideshowPresenceDurationSeconds,

@@ -1441,6 +1441,7 @@ function SettingsTab() {
   const [colorPastSession, setColorPastSession] = useState('#4fd1c5');
   const [colorActiveSession, setColorActiveSession] = useState('#f6e05e');
   const [colorCurrentTime, setColorCurrentTime] = useState('#ff6b6b');
+  const [showLeaderboardOnPresenceBoard, setShowLeaderboardOnPresenceBoard] = useState(true);
   const [slideshowIntervalSeconds, setSlideshowIntervalSeconds] = useState(10);
   const [slideshowPresenceEveryN, setSlideshowPresenceEveryN] = useState(2);
   const [slideshowPresenceDurationSeconds, setSlideshowPresenceDurationSeconds] = useState(30);
@@ -1487,6 +1488,9 @@ function SettingsTab() {
       if (response.data.color_current_time) {
         setColorCurrentTime(response.data.color_current_time);
       }
+      if (response.data.show_leaderboard_on_presence_board !== undefined) {
+        setShowLeaderboardOnPresenceBoard(Boolean(response.data.show_leaderboard_on_presence_board));
+      }
       if (response.data.slideshow_interval_seconds !== undefined) {
         setSlideshowIntervalSeconds(response.data.slideshow_interval_seconds);
       }
@@ -1530,6 +1534,7 @@ function SettingsTab() {
         colorPastSession,
         colorActiveSession,
         colorCurrentTime,
+        showLeaderboardOnPresenceBoard,
         slideshowIntervalSeconds: Number(slideshowIntervalSeconds),
         slideshowPresenceEveryN: Number(slideshowPresenceEveryN),
         slideshowPresenceDurationSeconds: Number(slideshowPresenceDurationSeconds),
@@ -1615,6 +1620,17 @@ function SettingsTab() {
               value={presenceEnd}
               onChange={(e) => setPresenceEnd(e.target.value)}
             />
+          </div>
+
+          <div className="form-group">
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <input
+                type="checkbox"
+                checked={showLeaderboardOnPresenceBoard}
+                onChange={(e) => setShowLeaderboardOnPresenceBoard(e.target.checked)}
+              />
+              Show leaderboard on Presence Board
+            </label>
           </div>
 
           <h3 style={{ marginTop: '2rem', marginBottom: '1rem' }}>Presence Board Colors</h3>

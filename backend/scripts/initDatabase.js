@@ -98,6 +98,7 @@ async function initDatabase() {
         reflection_prompt TEXT NOT NULL,
         presence_start_hour INT NOT NULL DEFAULT 8 CHECK (presence_start_hour >= 0 AND presence_start_hour <= 23),
         presence_end_hour INT NOT NULL DEFAULT 24 CHECK (presence_end_hour > 0 AND presence_end_hour <= 24),
+        show_leaderboard_on_presence_board BOOLEAN NOT NULL DEFAULT true,
         slideshow_interval_seconds INT NOT NULL DEFAULT 10,
         slideshow_presence_every_n INT NOT NULL DEFAULT 2,
         slideshow_presence_duration_seconds INT NOT NULL DEFAULT 30,
@@ -142,10 +143,11 @@ async function initDatabase() {
       await client.query(`
         INSERT INTO system_settings (
           id, reflection_prompt, presence_start_hour, presence_end_hour,
+          show_leaderboard_on_presence_board,
           slideshow_interval_seconds, slideshow_presence_every_n, slideshow_presence_duration_seconds
         )
-        VALUES ($1, $2, $3, $4, $5, $6, $7)
-      `, [uuidv4(), 'Please reflect on what you learned or accomplished today.', 8, 24, 10, 2, 30]);
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+      `, [uuidv4(), 'Please reflect on what you learned or accomplished today.', 8, 24, true, 10, 2, 30]);
       console.log('✓ Inserted default system settings');
     }
 

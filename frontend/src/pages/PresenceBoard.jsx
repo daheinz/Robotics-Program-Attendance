@@ -22,6 +22,7 @@ function PresenceBoard() {
   const [now, setNow] = useState(new Date());
   const [seasonType, setSeasonType] = useState('build');
   const [timelineWindow, setTimelineWindow] = useState({ min: 8, max: 24 });
+  const [showLeaderboard, setShowLeaderboard] = useState(true);
   const barOffsetPx = 184; // Fixed offset: status-col (16px) + gaps (0.25rem x2) + user-label (160px)
   const timelineBodyRef = useRef(null);
   const [colors, setColors] = useState({
@@ -65,6 +66,7 @@ function PresenceBoard() {
         console.warn('[PresenceBoard] Invalid settings payload, using defaults');
         setTimelineWindow({ min: 8, max: 24 });
       }
+      setShowLeaderboard(res.data?.show_leaderboard_on_presence_board !== false);
       // Load colors
       if (res.data) {
         setColors({
@@ -79,6 +81,7 @@ function PresenceBoard() {
     } catch (err) {
       console.warn('Failed to load settings, using defaults:', err);
       setTimelineWindow({ min: 8, max: 24 });
+      setShowLeaderboard(true);
     }
   };
 
@@ -340,7 +343,7 @@ function PresenceBoard() {
 
       {error && <div className="error-message">{error}</div>}
 
-      <div className="presence-board-layout">
+      <div className={`presence-board-layout ${showLeaderboard ? '' : 'presence-board-layout--timeline-only'}`}>
         <div className="timeline-section">
       <div className="timeline-container">
         <div className="timeline-grid">
@@ -668,7 +671,7 @@ function PresenceBoard() {
       </div>
         </div>
         <div className="leaderboard-section">
-          <Leaderboard />
+          {showLeaderboard && <Leaderboard />}
           <div className="timeline-legend">
             <strong>Legend</strong>
              <div className="legend-item">

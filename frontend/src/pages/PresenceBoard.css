@@ -5,6 +5,12 @@
   width: 100%;
 }
 
+.presence-board-layout--timeline-only .leaderboard-section {
+  width: 320px;
+  min-width: 320px;
+  max-width: 320px;
+}
+
 .timeline-section {
   flex: 1;
   min-width: 0; /* Important for flex item to shrink properly */

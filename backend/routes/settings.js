@@ -16,6 +16,7 @@ const validateUpdateSettings = [
   body('colorPastSession').optional().isString().trim().notEmpty().withMessage('colorPastSession must be a non-empty string'),
   body('colorActiveSession').optional().isString().trim().notEmpty().withMessage('colorActiveSession must be a non-empty string'),
   body('colorCurrentTime').optional().isString().trim().notEmpty().withMessage('colorCurrentTime must be a non-empty string'),
+  body('showLeaderboardOnPresenceBoard').optional().isBoolean().withMessage('showLeaderboardOnPresenceBoard must be a boolean'),
   body('slideshowIntervalSeconds').optional().isInt({ min: 1, max: 3600 }).withMessage('slideshowIntervalSeconds must be between 1 and 3600'),
   body('slideshowPresenceEveryN').optional().isInt({ min: 1, max: 100 }).withMessage('slideshowPresenceEveryN must be between 1 and 100'),
   body('slideshowPresenceDurationSeconds').optional().isInt({ min: 1, max: 3600 }).withMessage('slideshowPresenceDurationSeconds must be between 1 and 3600'),
@@ -29,6 +30,7 @@ const validateUpdateSettings = [
       || req.body.colorPastSession !== undefined
       || req.body.colorActiveSession !== undefined
       || req.body.colorCurrentTime !== undefined
+      || req.body.showLeaderboardOnPresenceBoard !== undefined
       || req.body.slideshowIntervalSeconds !== undefined
       || req.body.slideshowPresenceEveryN !== undefined
       || req.body.slideshowPresenceDurationSeconds !== undefined;

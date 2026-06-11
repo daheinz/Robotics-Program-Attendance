@@ -12,6 +12,8 @@ cd ./backend
 
 sudo npm ci --only=production
 
+node scripts/addPresenceLeaderboardFlag.js
+
 sudo systemctl restart rob-attendance-backend
 
 # sudo systemctl status rob-attendance-backend
