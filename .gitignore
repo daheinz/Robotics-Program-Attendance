@@ -38,3 +38,6 @@ coverage/
 
 # Optional: ignore backend database seeds/init scripts output
 backend/scripts/*.out
+
+*.mp4
+*.avi

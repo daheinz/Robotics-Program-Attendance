@@ -1,4 +1,4 @@
-ssh atmgr@192.168.1.68
+ssh atmgr@192.168.1.68 "Robotics2026"
 
 cd /var/www/RoboticsAttendance
 

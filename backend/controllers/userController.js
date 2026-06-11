@@ -6,11 +6,15 @@ class UserController {
   // GET /users - Get all users
   static async getAll(req, res) {
     try {
-      const { role } = req.query;
+      const { role, includeInactive } = req.query;
       const filters = {};
       
       if (role) {
         filters.role = role;
+      }
+
+      if (includeInactive === 'true') {
+        filters.includeInactive = true;
       }
       
       const users = await User.findAll(filters);
@@ -56,7 +60,7 @@ class UserController {
       }
 
       // Check if alias is already taken
-      const existingUser = await User.findByAlias(alias);
+      const existingUser = await User.findByAliasAny(alias);
       if (existingUser) {
         return res.status(409).json({ error: 'Alias already exists' });
       }
@@ -149,7 +153,7 @@ class UserController {
       }
 
       // Check if new alias is already taken
-      const existingUser = await User.findByAlias(alias);
+      const existingUser = await User.findByAliasAny(alias);
       if (existingUser && existingUser.id !== id) {
         return res.status(409).json({ error: 'Alias already exists' });
       }
@@ -236,6 +240,62 @@ class UserController {
     } catch (error) {
       console.error('Error deleting user:', error);
       res.status(500).json({ error: 'Failed to delete user' });
+    }
+  }
+
+  // PATCH /users/:id/activate - Reactivate user
+  static async activate(req, res) {
+    try {
+      const { id } = req.params;
+
+      const user = await User.update(id, { isActive: true });
+
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+
+      if (req.user) {
+        await AuditLog.create({
+          actorUserId: req.user.id,
+          actionType: 'ACTIVATE_USER',
+          targetUserId: id,
+          details: { alias: user.alias },
+        });
+      }
+
+      const { pin_hash, ...userWithoutPin } = user;
+      res.json(userWithoutPin);
+    } catch (error) {
+      console.error('Error activating user:', error);
+      res.status(500).json({ error: 'Failed to activate user' });
+    }
+  }
+
+  // PATCH /users/:id/deactivate - Deactivate user
+  static async deactivate(req, res) {
+    try {
+      const { id } = req.params;
+
+      const user = await User.update(id, { isActive: false });
+
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+
+      if (req.user) {
+        await AuditLog.create({
+          actorUserId: req.user.id,
+          actionType: 'DEACTIVATE_USER',
+          targetUserId: id,
+          details: { alias: user.alias },
+        });
+      }
+
+      const { pin_hash, ...userWithoutPin } = user;
+      res.json(userWithoutPin);
+    } catch (error) {
+      console.error('Error deactivating user:', error);
+      res.status(500).json({ error: 'Failed to deactivate user' });
     }
   }
 }

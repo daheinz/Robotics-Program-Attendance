@@ -36,12 +36,14 @@ export const kioskApi = {
 
 // User endpoints
 export const userApi = {
-  getAll: (role) => api.get('/users', { params: { role } }),
+  getAll: (role, includeInactive = false) => api.get('/users', { params: { role, includeInactive } }),
   getById: (id) => api.get(`/users/${id}`),
   create: (userData) => api.post('/users', userData),
   update: (id, updates) => api.patch(`/users/${id}`, updates),
   updateAlias: (id, alias) => api.patch(`/users/${id}/alias`, { alias }),
   updatePin: (id, pin) => api.patch(`/users/${id}/pin`, { pin }),
+  activate: (id) => api.patch(`/users/${id}/activate`),
+  deactivate: (id) => api.patch(`/users/${id}/deactivate`),
   delete: (id) => api.delete(`/users/${id}`),
 };
 

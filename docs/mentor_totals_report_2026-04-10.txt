@@ -1,0 +1,29 @@
+Mentor Attendance Totals Report
+Generated: 2026-04-10
+Source: attendance_sessions_2025-12-01_to_2026-04-10 (3).csv
+Additional source: attendance_sessions_2025-12-01_to_2026-04-10 (4).csv (Paul Klapenhaur)
+
+Notes:
+- Includes mentor records only.
+- Totals are based on the "Duration Minutes" column.
+- Blank durations were treated as 0.
+- Days are calculated as 24-hour days.
+
+Per-Mentor Totals
+=================
+Adam Watson        : 160h 9m   (160.15 hours, 6.67 days)
+Aric Jorgensen     : 137h 20m  (137.33 hours, 5.72 days)
+Chad Jorgensen     : 328h 18m  (328.30 hours, 13.68 days)
+David Heinz        : 177h 42m  (177.70 hours, 7.40 days)
+David Heinz_Admin  : 2h 15m    (2.25 hours, 0.09 days)
+Erica Ellerbusch   : 211h 42m  (211.70 hours, 8.82 days)
+Nancy Heinz        : 200h 36m  (200.60 hours, 8.36 days)
+Paul Klapenhaur    : 221h 14m  (221.23 hours, 9.22 days)
+Sara Morris        : 184h 56m  (184.93 hours, 7.71 days)
+Scott Duit         : 158h 51m  (158.85 hours, 6.62 days)
+Steve Cook         : 311h 10m  (311.17 hours, 12.97 days)
+Tim Helvey         : 87h 11m   (87.18 hours, 3.63 days)
+
+Grand Total
+===========
+All mentors: 2181h 24m (2181.40 hours, 90.89 days)

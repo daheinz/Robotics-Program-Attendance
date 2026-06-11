@@ -19,6 +19,7 @@ const validateUpdateUser = [
   body('firstName').optional().isString().trim().notEmpty(),
   body('lastName').optional().isString().trim().notEmpty(),
   body('middleName').optional().isString().trim(),
+  body('role').optional().isIn(['student', 'mentor', 'coach']).withMessage('Role must be student, mentor, or coach'),
   body('pin').optional().isString().trim().notEmpty().withMessage('PIN, if provided, must be a non-empty string'),
 ];
 
@@ -63,5 +64,11 @@ router.patch('/:id/pin', requireMentorOrCoach, validateUserId, validateUpdatePin
 
 // DELETE /users/:id - Soft delete user (mentor or coach)
 router.delete('/:id', requireMentorOrCoach, validateUserId, handleValidationErrors, UserController.delete);
+
+// PATCH /users/:id/activate - Reactivate user
+router.patch('/:id/activate', requireMentorOrCoach, validateUserId, handleValidationErrors, UserController.activate);
+
+// PATCH /users/:id/deactivate - Deactivate user
+router.patch('/:id/deactivate', requireMentorOrCoach, validateUserId, handleValidationErrors, UserController.deactivate);
 
 module.exports = router;

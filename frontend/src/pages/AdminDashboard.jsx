@@ -79,6 +79,7 @@ function AdminDashboard() {
 
 function UsersTab({ userRole }) {
   const [users, setUsers] = useState([]);
+  const [showInactive, setShowInactive] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showCreateForm, setShowCreateForm] = useState(false);
@@ -95,13 +96,13 @@ function UsersTab({ userRole }) {
   // Fetch users on mount
   useEffect(() => {
     fetchUsers();
-  }, []);
+  }, [showInactive]);
 
   const fetchUsers = async () => {
     setLoading(true);
     setError('');
     try {
-      const response = await userApi.getAll();
+      const response = await userApi.getAll(undefined, showInactive);
       setUsers(response.data);
     } catch (err) {
       setError('Failed to load users: ' + (err.response?.data?.error || err.message));
@@ -142,6 +143,7 @@ function UsersTab({ userRole }) {
         firstName: formData.firstName,
         middleName: formData.middleName,
         lastName: formData.lastName,
+        role: formData.role,
       });
       
       // Update alias separately if changed
@@ -171,28 +173,32 @@ function UsersTab({ userRole }) {
     }
   };
 
-  const handleDeleteUser = async (userId) => {
+  const handleToggleActive = async (user) => {
     if (!(userRole === 'coach' || userRole === 'mentor')) {
-      setError('Only mentors or coaches can delete users');
+      setError('Only mentors or coaches can change user status');
       return;
     }
-    if (window.confirm('Are you sure you want to delete this user?')) {
-      try {
-        await userApi.delete(userId);
+
+    const actionLabel = user.is_active ? 'deactivate' : 'activate';
+    if (!window.confirm(`Are you sure you want to ${actionLabel} this user?`)) {
+      return;
+    }
+
+    try {
+      if (user.is_active) {
+        await userApi.deactivate(user.id);
+      } else {
+        await userApi.activate(user.id);
+      }
+
+      if (editingUser && editingUser.id === user.id) {
         setEditingUser(null);
         setShowCreateForm(false);
-        setFormData({
-          firstName: '',
-          lastName: '',
-          alias: '',
-          role: 'student',
-          pin: '',
-          middleName: '',
-        });
-        fetchUsers();
-      } catch (err) {
-        setError('Failed to delete user: ' + (err.response?.data?.error || err.message));
       }
+
+      fetchUsers();
+    } catch (err) {
+      setError(`Failed to ${actionLabel} user: ` + (err.response?.data?.error || err.message));
     }
   };
 
@@ -245,11 +251,21 @@ function UsersTab({ userRole }) {
     <div className="tab-content">
       <div className="users-header">
         <h2>User Management</h2>
-        {!editingUser && (
-          <button className="btn btn-primary" onClick={() => setShowCreateForm(!showCreateForm)}>
-            {showCreateForm ? 'Cancel' : '+ Add New User'}
-          </button>
-        )}
+        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <input
+              type="checkbox"
+              checked={showInactive}
+              onChange={(e) => setShowInactive(e.target.checked)}
+            />
+            Show inactive users
+          </label>
+          {!editingUser && (
+            <button className="btn btn-primary" onClick={() => setShowCreateForm(!showCreateForm)}>
+              {showCreateForm ? 'Cancel' : '+ Add New User'}
+            </button>
+          )}
+        </div>
       </div>
 
       {error && <div className="alert alert-error">{error}</div>}
@@ -297,20 +313,20 @@ function UsersTab({ userRole }) {
               />
             </div>
 
+            <div className="form-group">
+              <label>Role *</label>
+              <select
+                value={formData.role}
+                onChange={(e) => setFormData({ ...formData, role: e.target.value })}
+              >
+                <option value="student">Student</option>
+                <option value="mentor">Mentor</option>
+                {userRole === 'coach' && <option value="coach">Coach</option>}
+              </select>
+            </div>
+
             {!editingUser && (
               <>
-                <div className="form-group">
-                  <label>Role *</label>
-                  <select
-                    value={formData.role}
-                    onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-                  >
-                    <option value="student">Student</option>
-                    <option value="mentor">Mentor</option>
-                    {userRole === 'coach' && <option value="coach">Coach</option>}
-                  </select>
-                </div>
-
                 <div className="form-group">
                   <label>PIN *</label>
                   <input
@@ -343,9 +359,9 @@ function UsersTab({ userRole }) {
                 <button
                   type="button"
                   className="btn btn-danger"
-                  onClick={() => handleDeleteUser(editingUser.id)}
+                  onClick={() => handleToggleActive(editingUser)}
                 >
-                  Delete User
+                  {editingUser.is_active ? 'Deactivate User' : 'Activate User'}
                 </button>
               )}
               <button type="button" className="btn btn-secondary" onClick={cancelEdit}>
@@ -402,6 +418,14 @@ function UsersTab({ userRole }) {
                         onClick={() => handleResetPin(user.id)}
                       >
                         Reset PIN
+                      </button>
+                    )}
+                    {(userRole === 'coach' || userRole === 'mentor') && (
+                      <button
+                        className={`btn btn-sm ${user.is_active ? 'btn-danger' : 'btn-success'}`}
+                        onClick={() => handleToggleActive(user)}
+                      >
+                        {user.is_active ? 'Deactivate' : 'Activate'}
                       </button>
                     )}
                   </td>

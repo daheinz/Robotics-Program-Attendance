@@ -30,9 +30,21 @@ class User {
     return result.rows[0];
   }
 
+  static async findByAliasAny(alias) {
+    const query = 'SELECT * FROM users WHERE alias = $1';
+    const result = await db.query(query, [alias]);
+    return result.rows[0];
+  }
+
   static async findAll(filters = {}) {
-    let query = 'SELECT * FROM users WHERE is_active = true';
+    let query = 'SELECT * FROM users';
     const values = [];
+
+    if (!filters.includeInactive) {
+      query += ' WHERE is_active = true';
+    } else {
+      query += ' WHERE 1=1';
+    }
     
     if (filters.role) {
       values.push(filters.role);
@@ -70,7 +82,7 @@ class User {
   }
 
   static async update(id, updates) {
-    const allowedUpdates = ['first_name', 'middle_name', 'last_name', 'alias', 'is_active'];
+    const allowedUpdates = ['first_name', 'middle_name', 'last_name', 'alias', 'role', 'is_active'];
     const setClause = [];
     const values = [];
     

@@ -1,0 +1,44 @@
+Student Attendance Totals Report
+Generated: 2026-04-10
+Source: Attendance Report.csv
+Period: 2025-12-01 to 2026-04-10
+
+Notes:
+- Totals are based on numeric values in the "Duration (min)" column.
+- Rows marked "Active" or "-" were excluded.
+- 8-hour days are calculated as total minutes divided by 480.
+
+Per-Student Totals
+==================
+Abigail Yamamoto (Abby/Terrance) : 10h 50m   (10.83 hours, 1.35 8-hour days)
+Adrienne Morris (Adrienne)       : 328h 43m  (328.72 hours, 41.09 8-hour days)
+Aidan Bucy (Aidan)               : 34h 31m   (34.52 hours, 4.31 8-hour days)
+Alicia Bucy (Alicia)             : 50h 24m   (50.40 hours, 6.30 8-hour days)
+Basey Buege (Basey)              : 226h 47m  (226.78 hours, 28.35 8-hour days)
+Brennan Downer (Brennan)         : 143h 18m  (143.30 hours, 17.91 8-hour days)
+Elyse Ellerbusch (Elyse)         : 270h 6m   (270.10 hours, 33.76 8-hour days)
+Gabby Holmes (Jay)               : 366h 6m   (366.10 hours, 45.76 8-hour days)
+Grace Amy (Grace)                : 111h 16m  (111.27 hours, 13.91 8-hour days)
+Hunter Boyce (Hunter)            : 113h 18m  (113.30 hours, 14.16 8-hour days)
+Jakob Halvorson (Jakob)          : 66h 18m   (66.30 hours, 8.29 8-hour days)
+Kendrick Tang (Kendrick)         : 152h 26m  (152.43 hours, 19.05 8-hour days)
+Lamia Veletanlic (Lamia)         : 13h 3m    (13.05 hours, 1.63 8-hour days)
+Landon Hill (Landon)             : 2h 13m    (2.22 hours, 0.28 8-hour days)
+Liam Trouten (Liam)              : 107h 58m  (107.97 hours, 13.50 8-hour days)
+Lilly Kiihbauch (Lilly)          : 144h 50m  (144.83 hours, 18.10 8-hour days)
+Maya Upadhya (Maya)              : 137h 26m  (137.43 hours, 17.18 8-hour days)
+Miles Helvey (Miles)             : 255h 4m   (255.07 hours, 31.88 8-hour days)
+Paxton Reeve (Paxton)            : 202h 49m  (202.82 hours, 25.35 8-hour days)
+Peytan Brown (Peytan)            : 114h 25m  (114.42 hours, 14.30 8-hour days)
+Seetaram Mugu (Bari)             : 243h 26m  (243.43 hours, 30.43 8-hour days)
+Seth Fawson (Seth)               : 180h 19m  (180.32 hours, 22.54 8-hour days)
+Shambhavi Thakur (Shambhavi)     : 258h 44m  (258.73 hours, 32.34 8-hour days)
+Tyler Adams (Tyler)              : 133h 19m  (133.32 hours, 16.66 8-hour days)
+Venuja Ranatunga (Venuja)        : 284h 36m  (284.60 hours, 35.58 8-hour days)
+Zahara Muchuki (Zahara)          : 157h 36m  (157.60 hours, 19.70 8-hour days)
+
+Overall Totals
+==============
+Total time : 4109h 51m
+Total hours: 4109.85
+8-hour days: 513.73
